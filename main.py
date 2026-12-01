@@ -10,7 +10,7 @@ Two modes, picked by hello["first_close_ms"]:
     pool-aware replay that validated the schedule does.
   * any other window (the race): a causal ladder dip-buy scalper. It buys
     $100 tranches when the close is >=5 bps below its 20-bar mean (up to
-    10 lots), exits at TP +80 bps / SL -150 bps / max hold 120 bars, buys
+    10 lots), exits at TP +120 bps / no SL / max hold 120 bars, buys
     strength on a sustained rise (20-bar return >= +60 bps), loosens its
     entry and shortens its TP late when behind the 20-trade pace, and
     stops adding to a losing position once equity is 4% under its peak.
@@ -51,8 +51,7 @@ class RaceScalper:
     def __init__(self):
         self.sma = 20
         self.dip = 5
-        self.tp = 80
-        self.sl = 150
+        self.tp = 120
         self.max_hold = 120
         self.buy_until = 225
         self.trend_buy = 60
@@ -86,7 +85,7 @@ class RaceScalper:
             if q <= 0:
                 continue
             move = (close - entry) * BPS // entry
-            if move >= tp or move <= -self.sl or (i - ebar) >= self.max_hold:
+            if move >= tp or (i - ebar) >= self.max_hold:
                 if (entry, ebar) not in self.pending_exit:
                     self.pending_exit[(entry, ebar)] = [q, i]
                 else:
